@@ -1,0 +1,684 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body>
+<title>Manual del Sistema Integral</title>
+<style>
+  :root {
+    --bg: #f7f9fb;
+    --panel: #ffffff;
+    --ink: #182230;
+    --muted: #5c6b7f;
+    --line: #dfe6ee;
+    --accent: #2563eb;
+    --accent-soft: #eaf1fe;
+    --warn-ink: #92400e;
+    --warn-bg: #fef3e2;
+    --ok-ink: #14652f;
+    --ok-bg: #e8f6ec;
+    --code-bg: #eef2f7;
+    --shadow: 0 1px 3px rgba(24, 34, 48, .07);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0c1420;
+      --panel: #131e2e;
+      --ink: #e7edf5;
+      --muted: #93a3b8;
+      --line: #24344a;
+      --accent: #6ea3ff;
+      --accent-soft: #16263f;
+      --warn-ink: #f5c580;
+      --warn-bg: #33230e;
+      --ok-ink: #8fd9a5;
+      --ok-bg: #102b18;
+      --code-bg: #1a2739;
+      --shadow: 0 1px 3px rgba(0, 0, 0, .4);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0c1420;
+    --panel: #131e2e;
+    --ink: #e7edf5;
+    --muted: #93a3b8;
+    --line: #24344a;
+    --accent: #6ea3ff;
+    --accent-soft: #16263f;
+    --warn-ink: #f5c580;
+    --warn-bg: #33230e;
+    --ok-ink: #8fd9a5;
+    --ok-bg: #102b18;
+    --code-bg: #1a2739;
+    --shadow: 0 1px 3px rgba(0, 0, 0, .4);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.65 "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+
+  .wrap {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: 2.5rem;
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 2rem 1.25rem 5rem;
+  }
+  @media (max-width: 899px) {
+    .wrap { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+  }
+
+  /* ---- TOC ---- */
+  nav.toc {
+    position: sticky;
+    top: 1.5rem;
+    align-self: start;
+    font-size: .875rem;
+  }
+  @media (max-width: 899px) { nav.toc { position: static; } }
+  nav.toc .toc-title {
+    font-size: .72rem;
+    text-transform: uppercase;
+    letter-spacing: .09em;
+    color: var(--muted);
+    margin-bottom: .6rem;
+    font-weight: 600;
+  }
+  nav.toc ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .15rem; }
+  nav.toc a {
+    display: block;
+    color: var(--muted);
+    text-decoration: none;
+    padding: .28rem .6rem;
+    border-left: 2px solid var(--line);
+  }
+  nav.toc a:hover, nav.toc a:focus-visible { color: var(--accent); border-left-color: var(--accent); }
+  nav.toc a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* ---- Contenido ---- */
+  main { min-width: 0; }
+  header.hero { margin-bottom: 2.5rem; }
+  .kicker {
+    display: inline-block;
+    font-size: .72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: .25rem .6rem;
+    border-radius: 4px;
+    margin-bottom: .9rem;
+  }
+  h1 {
+    font-size: clamp(1.75rem, 4vw, 2.4rem);
+    line-height: 1.15;
+    margin: 0 0 .6rem;
+    text-wrap: balance;
+    letter-spacing: -.015em;
+  }
+  .lede { color: var(--muted); font-size: 1.05rem; max-width: 62ch; margin: 0; }
+
+  section { margin-bottom: 3rem; }
+  h2 {
+    font-size: 1.45rem;
+    letter-spacing: -.01em;
+    margin: 0 0 .35rem;
+    padding-top: .5rem;
+    text-wrap: balance;
+  }
+  h2 .num { color: var(--accent); font-variant-numeric: tabular-nums; margin-right: .35rem; }
+  .h2-sub { color: var(--muted); margin: 0 0 1.2rem; max-width: 65ch; }
+  h3 { font-size: 1.08rem; margin: 1.6rem 0 .5rem; }
+  p, li { max-width: 68ch; }
+  p { margin: .6rem 0; }
+  ul, ol { padding-left: 1.3rem; margin: .6rem 0; }
+  li { margin: .3rem 0; }
+  strong { font-weight: 650; }
+  a { color: var(--accent); }
+
+  .ui { /* nombre de un elemento tal como aparece en pantalla */
+    font-weight: 600;
+    background: var(--code-bg);
+    border-radius: 4px;
+    padding: .05rem .35rem;
+    font-size: .92em;
+    white-space: nowrap;
+  }
+
+  /* ---- Cajas ---- */
+  .note, .warn {
+    border-radius: 8px;
+    padding: .85rem 1rem;
+    margin: 1rem 0;
+    font-size: .93rem;
+    max-width: 68ch;
+  }
+  .note { background: var(--accent-soft); border-left: 3px solid var(--accent); }
+  .warn { background: var(--warn-bg); border-left: 3px solid var(--warn-ink); color: var(--warn-ink); }
+  .warn strong { color: inherit; }
+
+  /* ---- Pasos ---- */
+  ol.steps { list-style: none; counter-reset: paso; padding: 0; margin: 1.2rem 0; }
+  ol.steps > li {
+    counter-increment: paso;
+    position: relative;
+    padding: 0 0 1.4rem 3rem;
+    max-width: 70ch;
+  }
+  ol.steps > li::before {
+    content: counter(paso);
+    position: absolute;
+    left: 0; top: 0;
+    width: 1.9rem; height: 1.9rem;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-weight: 700;
+    font-size: .9rem;
+    display: flex; align-items: center; justify-content: center;
+  }
+  ol.steps > li:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    left: calc(.95rem - 1px);
+    top: 2.1rem; bottom: .2rem;
+    width: 2px;
+    background: var(--line);
+  }
+  ol.steps b.t { display: block; font-size: 1.02rem; margin-bottom: .15rem; }
+  ol.steps .d { color: var(--muted); font-size: .93rem; }
+  ol.steps .d .ui { color: var(--ink); }
+
+  /* ---- Tarjetas de módulo ---- */
+  .mod-group { margin: 1.6rem 0 .4rem; }
+  .mod-group-title {
+    font-size: .74rem;
+    text-transform: uppercase;
+    letter-spacing: .09em;
+    color: var(--muted);
+    font-weight: 700;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: .4rem;
+    margin-bottom: 1rem;
+  }
+  .mods { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: .9rem; }
+  @media (max-width: 500px) { .mods { grid-template-columns: minmax(0,1fr); } }
+  .mod {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 1rem 1.1rem;
+    box-shadow: var(--shadow);
+  }
+  .mod h4 { margin: 0 0 .5rem; font-size: 1rem; }
+  .mod dl { margin: 0; font-size: .875rem; }
+  .mod dt {
+    font-size: .68rem;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--accent);
+    font-weight: 700;
+    margin-top: .55rem;
+  }
+  .mod dt:first-child { margin-top: 0; }
+  .mod dd { margin: .1rem 0 0; color: var(--muted); }
+  .mod dd b { color: var(--ink); font-weight: 600; }
+
+  /* ---- Tablas ---- */
+  .tbl-scroll { overflow-x: auto; margin: 1rem 0; border: 1px solid var(--line); border-radius: 8px; }
+  table { border-collapse: collapse; width: 100%; font-size: .9rem; background: var(--panel); }
+  th, td { text-align: left; padding: .55rem .8rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: .72rem; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); }
+  tr:last-child td { border-bottom: 0; }
+  td b { font-weight: 600; }
+
+  /* ---- Diagrama de flujo (HTML puro, sin librerías) ---- */
+  .flow {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 1.1rem;
+    margin: 1.2rem 0;
+    display: flex;
+    flex-direction: column;
+    gap: .55rem;
+  }
+  .flow-row { display: flex; align-items: center; flex-wrap: wrap; gap: .55rem; }
+  .flow-box {
+    background: var(--accent-soft);
+    border: 1px solid var(--accent);
+    color: var(--ink);
+    border-radius: 8px;
+    padding: .4rem .7rem;
+    font-size: .85rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .flow-box.dest { background: var(--ok-bg); border-color: var(--ok-ink); }
+  .flow-arrow { color: var(--muted); font-size: 1rem; user-select: none; }
+  .flow-label {
+    font-size: .72rem;
+    text-transform: uppercase;
+    letter-spacing: .07em;
+    color: var(--muted);
+    font-weight: 700;
+    min-width: 7.5rem;
+  }
+
+  .pill {
+    display: inline-block;
+    font-size: .72rem;
+    font-weight: 700;
+    border-radius: 999px;
+    padding: .12rem .55rem;
+    vertical-align: middle;
+  }
+  .pill.auto { background: var(--ok-bg); color: var(--ok-ink); }
+
+  footer { color: var(--muted); font-size: .85rem; border-top: 1px solid var(--line); padding-top: 1.2rem; }
+</style>
+
+<div class="wrap">
+<nav class="toc" aria-label="Índice">
+  <div class="toc-title">Contenido</div>
+  <ol>
+    <li><a href="#conceptos">1 · Conceptos básicos</a></li>
+    <li><a href="#primeros-pasos">2 · Primeros pasos</a></li>
+    <li><a href="#ciclo-obra">3 · El ciclo de una obra</a></li>
+    <li><a href="#dinero">4 · El circuito del dinero</a></li>
+    <li><a href="#modulos">5 · Módulos, uno a uno</a></li>
+    <li><a href="#reglas">6 · Reglas del sistema</a></li>
+    <li><a href="#faq">7 · Preguntas frecuentes</a></li>
+  </ol>
+</nav>
+
+<main>
+<header class="hero">
+  <span class="kicker">Guía de usuario</span>
+  <h1>Manual del Sistema Integral</h1>
+  <p class="lede">Cómo registrar la información de tu constructora, en qué orden hacerlo y dónde se refleja cada dato — desde que das de alta la empresa hasta que cobras la última factura de una obra.</p>
+</header>
+
+<!-- ============ 1 CONCEPTOS ============ -->
+<section id="conceptos">
+  <h2><span class="num">1</span>Conceptos básicos</h2>
+  <p class="h2-sub">Cuatro ideas que explican cómo está organizado todo lo demás.</p>
+
+  <h3>Tu empresa es el contenedor de todo</h3>
+  <p>Al registrarte creas tu <strong>empresa</strong> (por ejemplo, «Construcciones PALMA»). Todos los datos que registres — obras, facturas, empleados, documentos — pertenecen solo a tu empresa: ningún otro usuario del sistema puede verlos.</p>
+
+  <h3>Usuarios y roles</h3>
+  <p>Quien registra la empresa se convierte en su <strong>administrador</strong>. El administrador puede crear el resto de usuarios desde el módulo <span class="ui">Usuarios</span> y decidir su rol. Los módulos de administración (<span class="ui">Usuarios</span>, <span class="ui">Mi Empresa</span>) solo los ve el administrador.</p>
+
+  <h3>Proveedores y subcontratas no tienen usuario</h3>
+  <p>Las empresas externas — proveedores, subcontratistas, gremios — se registran <strong>como fichas de datos</strong> en <span class="ui">Compras</span> y <span class="ui">Subcontratas</span>. Sirven para referenciarlas en pedidos, facturas y contratos, pero <strong>no entran al sistema</strong>: no tienen contraseña ni acceso.</p>
+
+  <h3>Los datos viajan solos entre módulos</h3>
+  <p>Muchos registros se reflejan automáticamente en otros módulos: una factura cobrada actualiza el Dashboard, un presupuesto aprobado fija la base de las certificaciones, un pago cambia el estado de la factura del proveedor. Este viaje es automático pero no instantáneo:</p>
+  <div class="note"><strong>La regla de los 2 minutos.</strong> Cuando un dato debe reflejarse en <em>otro</em> módulo (Dashboard, estados de factura, alertas…), tarda <strong>1–2 minutos</strong> en aparecer. No es un error: recarga pasado ese tiempo. Dentro del mismo módulo los cambios son inmediatos.</div>
+</section>
+
+<!-- ============ 2 PRIMEROS PASOS ============ -->
+<section id="primeros-pasos">
+  <h2><span class="num">2</span>Primeros pasos</h2>
+  <p class="h2-sub">De cero a tener tu equipo dentro del sistema.</p>
+
+  <ol class="steps">
+    <li>
+      <b class="t">Registra tu empresa</b>
+      <span class="d">En la pantalla de acceso, pulsa <span class="ui">Crear una cuenta</span>. Rellena el nombre de la constructora, su CIF/NIF, y tus datos personales como administrador (nombre, email y contraseña). La contraseña necesita 8 caracteres con mayúscula, minúscula, número y símbolo. Un solo paso: no hay código de confirmación por email.</span>
+    </li>
+    <li>
+      <b class="t">Inicia sesión</b>
+      <span class="d">Entra con tu email y contraseña. Verás el <span class="ui">Dashboard</span> vacío y el menú lateral con todos los módulos.</span>
+    </li>
+    <li>
+      <b class="t">Revisa la ficha de tu empresa</b>
+      <span class="d">En <span class="ui">Mi Empresa</span> puedes completar o corregir los datos de la constructora. Solo el administrador puede editarla.</span>
+    </li>
+    <li>
+      <b class="t">Crea a tu equipo</b>
+      <span class="d">En <span class="ui">Usuarios</span>, da de alta a cada persona con su email, nombre y rol. Ellos entran con la contraseña que definas — pueden empezar a trabajar de inmediato.</span>
+    </li>
+    <li>
+      <b class="t">Ajusta el catálogo de permisos (opcional)</b>
+      <span class="d">El sistema trae precargados los <span class="ui">Tipos</span>, <span class="ui">Estados</span> y <span class="ui">Grupos de Permiso</span> habituales de una obra en España (licencias, ocupación de vía, grúa…). Puedes adaptarlos a tu forma de trabajar antes de crear la primera obra.</span>
+    </li>
+  </ol>
+</section>
+
+<!-- ============ 3 CICLO DE UNA OBRA ============ -->
+<section id="ciclo-obra">
+  <h2><span class="num">3</span>El ciclo de una obra</h2>
+  <p class="h2-sub">El orden recomendado para registrar una obra completa. Cada paso alimenta al siguiente.</p>
+
+  <div class="flow" role="img" aria-label="Flujo de una obra: de la creación al reflejo en Dashboard">
+    <div class="flow-row">
+      <span class="flow-label">Arranque</span>
+      <span class="flow-box">Crear obra</span><span class="flow-arrow">→</span>
+      <span class="flow-box">Permisos</span><span class="flow-arrow">+</span>
+      <span class="flow-box">Planificación</span>
+    </div>
+    <div class="flow-row">
+      <span class="flow-label">Economía</span>
+      <span class="flow-box">Presupuesto</span><span class="flow-arrow">→</span>
+      <span class="flow-box">Comparativo y adjudicación</span><span class="flow-arrow">→</span>
+      <span class="flow-box">Compras: pedidos y facturas recibidas</span><span class="flow-arrow">→</span>
+      <span class="flow-box">Pago en Tesorería</span>
+    </div>
+    <div class="flow-row">
+      <span class="flow-label">Ingresos</span>
+      <span class="flow-box">Certificación de avance</span><span class="flow-arrow">→</span>
+      <span class="flow-box">Factura al cliente</span><span class="flow-arrow">→</span>
+      <span class="flow-box">Cobro en Tesorería</span>
+    </div>
+    <div class="flow-row">
+      <span class="flow-label">Resultado</span>
+      <span class="flow-box dest">Dashboard · Contabilidad · Gestoría · BI · Alertas (automático, ~2 min)</span>
+    </div>
+  </div>
+
+  <ol class="steps">
+    <li>
+      <b class="t">Crea la obra</b>
+      <span class="d">En <span class="ui">Obras</span> → <span class="ui">Nueva obra</span>: nombre, cliente, expediente, dirección, arquitecto, jefe de obra y fechas previstas. La obra nace <b>En Preparación</b>; su estado se cambia desde el listado (Preparación → En ejecución → Recibida → Cerrada).</span>
+    </li>
+    <li>
+      <b class="t">Gestiona sus permisos</b>
+      <span class="d">Al entrar en la ficha de la obra verás su <b>checklist de permisos</b>, generado desde tu catálogo. Ve marcando cada permiso según avance el papeleo; para marcarlo <b>obtenido</b> el sistema pide la fecha de obtención. Puedes adjuntar el documento del permiso (PDF) y exportar el checklist.</span>
+    </li>
+    <li>
+      <b class="t">Planifica fases y actividades</b>
+      <span class="d">En <span class="ui">Planificación</span>, crea las <b>fases</b> del cronograma («FASE 0: PREPARACIÓN Y PERMISOS», «FASE 1: ESTRUCTURA»…) con sus fechas previstas, y dentro de cada fase sus <b>actividades</b>. Una actividad puede declarar su <b>predecesora</b> (nº) para fijar el orden. El avance se registra en % por actividad; si una fase tiene actividades, su % se calcula solo.</span>
+    </li>
+    <li>
+      <b class="t">Monta el presupuesto</b>
+      <span class="d">En <span class="ui">Control Económico</span>, construye el árbol de <b>capítulos, subcapítulos y partidas</b> con mediciones y precios. Los <b>anexos</b> (modificados) se registran aparte y suman al total. Cuando el presupuesto se <b>aprueba</b>, su importe queda como base de todo el seguimiento económico.</span>
+    </li>
+    <li>
+      <b class="t">Compara ofertas y adjudica por gremio</b>
+      <span class="d">En el <b>comparativo</b>, registra las ofertas recibidas de cada gremio (fontanería, electricidad…) y adjudica al elegido. La adjudicación conecta con <span class="ui">Compras</span>.</span>
+    </li>
+    <li>
+      <b class="t">Registra pedidos y facturas de proveedor</b>
+      <span class="d">En <span class="ui">Compras</span>: ficha del <b>proveedor</b> primero, después sus <b>pedidos</b> y las <b>facturas recibidas</b>. Si asignas la factura a una obra, su gasto cuenta en el resultado de esa obra.</span>
+    </li>
+    <li>
+      <b class="t">Certifica el avance</b>
+      <span class="d">Cada mes (o al ritmo que pactes con el cliente), registra la <b>certificación</b> con el % de obra ejecutada. El sistema calcula el importe sobre el presupuesto aprobado.</span>
+    </li>
+    <li>
+      <b class="t">Factura al cliente</b>
+      <span class="d">En <span class="ui">Facturación</span> → <span class="ui">Nueva factura</span>, vincula la certificación. El <b>número de factura es correlativo automático</b> y el IVA y el total los calcula el servidor: tú solo indicas la base imponible.</span>
+    </li>
+    <li>
+      <b class="t">Cobra y paga en Tesorería</b>
+      <span class="d">Los <b>cobros</b> (de facturas emitidas) y los <b>pagos</b> (de facturas recibidas) se registran en <span class="ui">Tesorería</span>, no en los módulos de facturas. El estado de cada factura (pendiente, parcial, cobrada/pagada) se actualiza solo <span class="pill auto">automático ~2 min</span>.</span>
+    </li>
+    <li>
+      <b class="t">Supervisa el resultado</b>
+      <span class="d"><span class="ui">Dashboard</span> muestra el resumen (facturado, cobrado, pendiente); <span class="ui">Contabilidad</span> acumula el IVA trimestral; <span class="ui">Portal Gestoría</span> exporta los CSV para tu asesor; <span class="ui">Alertas</span> avisa de permisos próximos a caducar y otros pendientes.</span>
+    </li>
+  </ol>
+</section>
+
+<!-- ============ 4 DINERO ============ -->
+<section id="dinero">
+  <h2><span class="num">4</span>El circuito del dinero</h2>
+  <p class="h2-sub">Dónde se registra cada movimiento y dónde se refleja. La regla general: <strong>las facturas se emiten o reciben en su módulo, pero el dinero se mueve siempre en Tesorería</strong>.</p>
+
+  <div class="tbl-scroll"><table>
+    <thead><tr><th>Movimiento</th><th>Dónde lo registras</th><th>Dónde se refleja</th></tr></thead>
+    <tbody>
+      <tr><td><b>Factura a cliente</b></td><td>Facturación</td><td>Dashboard (facturado), Contabilidad (IVA repercutido), Gestoría</td></tr>
+      <tr><td><b>Cobro de esa factura</b></td><td>Tesorería → Cobros</td><td>Estado de la factura, Dashboard (cobrado / pendiente)</td></tr>
+      <tr><td><b>Factura de proveedor</b></td><td>Compras → Facturas recibidas</td><td>Gasto de la obra, Contabilidad (IVA soportado), Gestoría</td></tr>
+      <tr><td><b>Pago de esa factura</b></td><td>Tesorería → Pagos</td><td>Estado de la factura del proveedor</td></tr>
+      <tr><td><b>Anticipo a proveedor</b></td><td>Tesorería → Anticipos</td><td>Saldo del anticipo; se descuenta al registrar recuperaciones</td></tr>
+      <tr><td><b>Certificación de obra</b></td><td>Control Económico / obra</td><td>Base de la factura al cliente, % certificado de la obra</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="warn"><strong>Anticipos:</strong> cuando recuperes un anticipo (descontándolo de facturas), el importe recuperado nunca puede superar el anticipo entregado — el formulario lo valida y te avisa.</div>
+</section>
+
+<!-- ============ 5 MÓDULOS ============ -->
+<section id="modulos">
+  <h2><span class="num">5</span>Módulos, uno a uno</h2>
+  <p class="h2-sub">Agrupados igual que en el menú lateral. Para cada módulo: qué es, qué registras en él y dónde se refleja.</p>
+
+  <div class="mod-group">
+    <div class="mod-group-title">Inicio</div>
+    <div class="mods">
+      <div class="mod"><h4>Dashboard</h4><dl>
+        <dt>Qué es</dt><dd>El resumen del día: obras activas, incidencias, alertas y los totales de dinero.</dd>
+        <dt>Qué registras</dt><dd>Nada — es solo lectura.</dd>
+        <dt>De dónde se alimenta</dt><dd>De todos los demás módulos, <b>con ~2 min de retardo</b>.</dd>
+      </dl></div>
+    </div>
+  </div>
+
+  <div class="mod-group">
+    <div class="mod-group-title">Catálogo de permisos</div>
+    <div class="mods">
+      <div class="mod"><h4>Tipos de Permiso</h4><dl>
+        <dt>Qué es</dt><dd>La lista maestra de permisos que puede necesitar una obra (licencia de obra, grúa, ocupación de vía…).</dd>
+        <dt>Qué registras</dt><dd>Nombre del permiso, organismo, grupo y estado inicial. Viene precargado; ajústalo a tu operativa.</dd>
+        <dt>Dónde se refleja</dt><dd>Cada obra nueva genera su checklist a partir de este catálogo.</dd>
+      </dl></div>
+      <div class="mod"><h4>Estados de Permiso</h4><dl>
+        <dt>Qué es</dt><dd>Los estados por los que pasa un permiso (pendiente, solicitado, obtenido…).</dd>
+        <dt>Qué registras</dt><dd>Nombres y orden de los estados.</dd>
+        <dt>Dónde se refleja</dt><dd>En el checklist de permisos de cada obra.</dd>
+      </dl></div>
+      <div class="mod"><h4>Grupos de Permiso</h4><dl>
+        <dt>Qué es</dt><dd>Categorías para organizar el checklist (administrativos, técnicos, suministros…).</dd>
+        <dt>Qué registras</dt><dd>Nombre del grupo.</dd>
+        <dt>Dónde se refleja</dt><dd>Agrupa visualmente los permisos en la ficha de la obra.</dd>
+      </dl></div>
+    </div>
+  </div>
+
+  <div class="mod-group">
+    <div class="mod-group-title">Operaciones</div>
+    <div class="mods">
+      <div class="mod"><h4>Obras</h4><dl>
+        <dt>Qué es</dt><dd>La ficha central de cada proyecto de construcción.</dd>
+        <dt>Qué registras</dt><dd>Datos de la obra (cliente, expediente, dirección, equipo, fechas) y su estado. Dentro: el checklist de permisos con sus documentos.</dd>
+        <dt>Dónde se refleja</dt><dd>Todo lo demás cuelga de la obra: planificación, presupuesto, gastos, certificaciones y su línea en el Dashboard.</dd>
+      </dl></div>
+      <div class="mod"><h4>Planificación</h4><dl>
+        <dt>Qué es</dt><dd>El cronograma de la obra por fases y actividades.</dd>
+        <dt>Qué registras</dt><dd>Fases con fechas previstas; actividades con fechas, predecesora y % de avance; observaciones y reprogramaciones.</dd>
+        <dt>Dónde se refleja</dt><dd>El % de la fase se deriva de sus actividades; el avance alimenta el seguimiento de la obra.</dd>
+      </dl></div>
+      <div class="mod"><h4>CRM</h4><dl>
+        <dt>Qué es</dt><dd>Tu cartera de clientes y contactos comerciales.</dd>
+        <dt>Qué registras</dt><dd>Ficha del cliente: nombre, CIF, contacto, email, teléfono, notas.</dd>
+        <dt>Dónde se refleja</dt><dd>Referencia para obras y facturación.</dd>
+      </dl></div>
+      <div class="mod"><h4>Documentos</h4><dl>
+        <dt>Qué es</dt><dd>El archivo documental de la empresa en la nube.</dd>
+        <dt>Qué registras</dt><dd>Subes ficheros (planos, contratos, PDF…) organizados por obra o categoría; descarga segura cuando los necesites.</dd>
+        <dt>Dónde se refleja</dt><dd>Disponibles para todo tu equipo desde cualquier dispositivo.</dd>
+      </dl></div>
+      <div class="mod"><h4>Comunicaciones</h4><dl>
+        <dt>Qué es</dt><dd>El registro de comunicaciones relevantes de cada obra (dirección facultativa, ayuntamiento, cliente…).</dd>
+        <dt>Qué registras</dt><dd>Fecha, interlocutor, asunto y contenido de cada comunicación.</dd>
+        <dt>Dónde se refleja</dt><dd>Historial consultable por obra — tu respaldo ante discrepancias.</dd>
+      </dl></div>
+      <div class="mod"><h4>PRL</h4><dl>
+        <dt>Qué es</dt><dd>Prevención de Riesgos Laborales: la documentación preventiva de trabajadores y obra.</dd>
+        <dt>Qué registras</dt><dd>Formaciones, reconocimientos, entregas de EPIs y documentación preventiva con sus fechas.</dd>
+        <dt>Dónde se refleja</dt><dd>Conecta con Incidencias: los incumplimientos de PRL se gestionan como incidencias con compuertas.</dd>
+      </dl></div>
+      <div class="mod"><h4>Incidencias</h4><dl>
+        <dt>Qué es</dt><dd>El registro y seguimiento de incidencias de obra, incluidas las de seguridad (PRL).</dd>
+        <dt>Qué registras</dt><dd>La incidencia (tipo, gravedad, descripción), su plan de remediación, la verificación de cumplimiento y el cierre.</dd>
+        <dt>Dónde se refleja</dt><dd>Contador de incidencias abiertas en el Dashboard; las de PRL actúan como compuertas hasta resolverse.</dd>
+      </dl></div>
+      <div class="mod"><h4>Subcontratas</h4><dl>
+        <dt>Qué es</dt><dd>Los contratos de subcontratación por obra y gremio.</dd>
+        <dt>Qué registras</dt><dd>La empresa subcontratista (ficha sin acceso al sistema) y el contrato: obra, gremio, importe y condiciones.</dd>
+        <dt>Dónde se refleja</dt><dd>Enlaza con Compras: sus facturas se registran como facturas recibidas.</dd>
+      </dl></div>
+    </div>
+  </div>
+
+  <div class="mod-group">
+    <div class="mod-group-title">Personas</div>
+    <div class="mods">
+      <div class="mod"><h4>RRHH</h4><dl>
+        <dt>Qué es</dt><dd>La plantilla de la empresa.</dd>
+        <dt>Qué registras</dt><dd>Ficha del empleado: nombre, DNI, puesto, fecha de alta, email y teléfono.</dd>
+        <dt>Dónde se refleja</dt><dd>Base para Control Horario y PRL.</dd>
+      </dl></div>
+      <div class="mod"><h4>Control Horario</h4><dl>
+        <dt>Qué es</dt><dd>El registro de jornada del equipo.</dd>
+        <dt>Qué registras</dt><dd>Fichajes / horas trabajadas por empleado y día, con la obra a la que se imputan.</dd>
+        <dt>Dónde se refleja</dt><dd>Horas acumuladas por empleado y por obra.</dd>
+      </dl></div>
+      <div class="mod"><h4>Usuarios <span class="pill auto">solo admin</span></h4><dl>
+        <dt>Qué es</dt><dd>La gestión de accesos al sistema.</dd>
+        <dt>Qué registras</dt><dd>Cada usuario con su email, nombre, rol y contraseña.</dd>
+        <dt>Dónde se refleja</dt><dd>Determina quién entra y qué módulos ve.</dd>
+      </dl></div>
+      <div class="mod"><h4>Mi Empresa <span class="pill auto">solo admin</span></h4><dl>
+        <dt>Qué es</dt><dd>La ficha de tu constructora.</dd>
+        <dt>Qué registras</dt><dd>Nombre, CIF, datos de contacto y plan.</dd>
+        <dt>Dónde se refleja</dt><dd>Cabecera del sistema y datos de la empresa en exportaciones.</dd>
+      </dl></div>
+    </div>
+  </div>
+
+  <div class="mod-group">
+    <div class="mod-group-title">Compras y almacén</div>
+    <div class="mods">
+      <div class="mod"><h4>Compras</h4><dl>
+        <dt>Qué es</dt><dd>Todo el ciclo con proveedores: fichas, adjudicaciones, pedidos y facturas recibidas.</dd>
+        <dt>Qué registras</dt><dd>Proveedores (sin acceso al sistema), adjudicaciones por gremio, pedidos vinculados a proveedor, y facturas recibidas con base + IVA, opcionalmente asignadas a obra y pedido.</dd>
+        <dt>Dónde se refleja</dt><dd>Gasto de la obra, IVA soportado en Contabilidad, pagos pendientes en Tesorería.</dd>
+      </dl></div>
+      <div class="mod"><h4>Almacén</h4><dl>
+        <dt>Qué es</dt><dd>El inventario de materiales y su movimiento.</dd>
+        <dt>Qué registras</dt><dd>Artículos, entradas y salidas de material con la obra de destino.</dd>
+        <dt>Dónde se refleja</dt><dd>Stock disponible y consumo por obra.</dd>
+      </dl></div>
+    </div>
+  </div>
+
+  <div class="mod-group">
+    <div class="mod-group-title">Finanzas</div>
+    <div class="mods">
+      <div class="mod"><h4>Control Económico</h4><dl>
+        <dt>Qué es</dt><dd>El presupuesto de la obra y su seguimiento: la columna vertebral económica.</dd>
+        <dt>Qué registras</dt><dd>Árbol de capítulos y partidas, anexos (modificados), comparativo de ofertas por gremio, adjudicaciones y certificaciones de avance.</dd>
+        <dt>Dónde se refleja</dt><dd>El presupuesto aprobado fija la base de las certificaciones; el conjunto alimenta el resultado de la obra.</dd>
+      </dl></div>
+      <div class="mod"><h4>Facturación</h4><dl>
+        <dt>Qué es</dt><dd>Las facturas que emites a tus clientes.</dd>
+        <dt>Qué registras</dt><dd>Cliente, base imponible, IVA y, si procede, la obra y certificación vinculadas. Nº correlativo e IVA calculados por el sistema.</dd>
+        <dt>Dónde se refleja</dt><dd>Facturado en Dashboard, IVA repercutido en Contabilidad, pendiente de cobro en Tesorería.</dd>
+      </dl></div>
+      <div class="mod"><h4>Tesorería</h4><dl>
+        <dt>Qué es</dt><dd>El movimiento real de dinero: cobros, pagos y anticipos.</dd>
+        <dt>Qué registras</dt><dd>Cobros de facturas emitidas, pagos de facturas recibidas, anticipos a proveedores y sus recuperaciones.</dd>
+        <dt>Dónde se refleja</dt><dd>Actualiza solo el estado de las facturas (~2 min) y los totales del Dashboard.</dd>
+      </dl></div>
+      <div class="mod"><h4>Contabilidad</h4><dl>
+        <dt>Qué es</dt><dd>La vista fiscal: IVA repercutido y soportado por trimestre.</dd>
+        <dt>Qué registras</dt><dd>Nada — se calcula en vivo desde Facturación y Compras.</dd>
+        <dt>Dónde se refleja</dt><dd>Resumen trimestral listo para preparar el modelo de IVA con tu asesor.</dd>
+      </dl></div>
+      <div class="mod"><h4>Portal Gestoría</h4><dl>
+        <dt>Qué es</dt><dd>La exportación de datos para tu gestoría.</dd>
+        <dt>Qué registras</dt><dd>Nada — descargas CSV de facturas emitidas y recibidas por periodo.</dd>
+        <dt>Dónde se refleja</dt><dd>Ficheros que envías a tu asesor; evita el «pásame las facturas del trimestre».</dd>
+      </dl></div>
+    </div>
+  </div>
+
+  <div class="mod-group">
+    <div class="mod-group-title">Análisis</div>
+    <div class="mods">
+      <div class="mod"><h4>Alertas</h4><dl>
+        <dt>Qué es</dt><dd>Los avisos que el sistema genera solo: permisos próximos a caducar, pendientes de gestión.</dd>
+        <dt>Qué registras</dt><dd>Nada — se generan y resuelven automáticamente.</dd>
+        <dt>Dónde se refleja</dt><dd>Contador en Dashboard y listado propio.</dd>
+      </dl></div>
+      <div class="mod"><h4>Business Intelligence</h4><dl>
+        <dt>Qué es</dt><dd>Análisis comparado de tus obras: márgenes, desviaciones, evolución.</dd>
+        <dt>Qué registras</dt><dd>Nada — es analítica sobre los datos ya registrados.</dd>
+        <dt>Dónde se refleja</dt><dd>Gráficas y tablas comparativas entre obras y periodos.</dd>
+      </dl></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 6 REGLAS ============ -->
+<section id="reglas">
+  <h2><span class="num">6</span>Reglas del sistema</h2>
+  <p class="h2-sub">Validaciones y comportamientos que conviene conocer para no pelearte con los formularios.</p>
+
+  <div class="tbl-scroll"><table>
+    <thead><tr><th>Regla</th><th>Qué significa en la práctica</th></tr></thead>
+    <tbody>
+      <tr><td><b>Fechas coherentes</b></td><td>El fin de una fase o actividad no puede ser anterior a su inicio; el vencimiento de una factura no puede ser anterior a su emisión. El formulario lo marca en rojo.</td></tr>
+      <tr><td><b>Avance entre 0 y 100</b></td><td>El progreso de una actividad es un porcentaje: 0–100.</td></tr>
+      <tr><td><b>Estados de planificación en orden</b></td><td>Una actividad va de <b>No iniciada → En curso → Completada</b>, sin saltos. Para completarla, primero debe estar en curso.</td></tr>
+      <tr><td><b>Progreso de fase derivado</b></td><td>Si una fase tiene actividades, su % se calcula desde ellas y no se puede editar a mano.</td></tr>
+      <tr><td><b>Permiso obtenido = con fecha</b></td><td>Marcar un permiso como obtenido exige indicar la fecha de obtención.</td></tr>
+      <tr><td><b>Nº de factura automático</b></td><td>No eliges el número: es correlativo por empresa, para cumplir la normativa de facturación.</td></tr>
+      <tr><td><b>IVA calculado en servidor</b></td><td>Introduces base y % IVA; cuota y total los calcula el sistema, siempre igual.</td></tr>
+      <tr><td><b>El dinero se mueve en Tesorería</b></td><td>No hay botón «marcar como cobrada» en las facturas: registra el cobro o pago en Tesorería y el estado cambia solo (~2 min).</td></tr>
+      <tr><td><b>Recuperación ≤ anticipo</b></td><td>No puedes recuperar de un anticipo más de lo entregado.</td></tr>
+      <tr><td><b>Emails válidos</b></td><td>Los emails de empleados y clientes se comprueban al guardar.</td></tr>
+      <tr><td><b>Contraseñas</b></td><td>Mínimo 8 caracteres con mayúscula, minúscula, número y símbolo.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ============ 7 FAQ ============ -->
+<section id="faq">
+  <h2><span class="num">7</span>Preguntas frecuentes</h2>
+
+  <h3>Registré un cobro y el Dashboard no cambia. ¿Se perdió?</h3>
+  <p>No. Los reflejos entre módulos tardan 1–2 minutos (regla de los 2 minutos). Espera y recarga la página.</p>
+
+  <h3>¿Puedo darle acceso a un proveedor o subcontrata?</h3>
+  <p>No — por diseño. Las empresas externas son fichas de datos para referenciarlas en tus registros. Los únicos que entran al sistema son los usuarios de tu propia empresa, creados por el administrador.</p>
+
+  <h3>¿Por qué no puedo editar el % de una fase?</h3>
+  <p>Porque tiene actividades: su avance se calcula desde ellas. Actualiza el % de las actividades y la fase se moverá sola.</p>
+
+  <h3>¿Cómo registro una factura de una subcontrata?</h3>
+  <p>Como <strong>factura recibida</strong> en <span class="ui">Compras</span>, eligiendo la empresa y, si quieres imputar el gasto, la obra. El contrato marco vive en <span class="ui">Subcontratas</span>.</p>
+
+  <h3>¿Qué pasa si borro una obra?</h3>
+  <p>Se eliminan también sus datos asociados (permisos, planificación…). Es una acción definitiva: el sistema pide confirmación. Ante la duda, cambia su estado a <strong>Cerrada</strong> en lugar de borrarla.</p>
+
+  <h3>Trabajo desde el móvil, ¿puedo usarlo todo?</h3>
+  <p>Sí. El sistema es completamente usable en el móvil: el menú se abre con el botón ☰, las tablas anchas se deslizan lateralmente y los formularios se adaptan a la pantalla.</p>
+
+  <h3>¿Quién ve mis datos?</h3>
+  <p>Solo los usuarios de tu empresa. Cada constructora registrada en el sistema está aislada de las demás.</p>
+</section>
+
+<footer>
+  Sistema Integral · Guía de usuario · Actualizada en agosto de 2026.
+</footer>
+</main>
+</div>
+
+</body>
+</html>
